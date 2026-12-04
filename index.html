@@ -473,7 +473,7 @@ footer .wrap{padding-block:0 32px; font-family:var(--font-ui); color:var(--muted
 
 <!-- DERMATITE ATOPIQUE -->
 <section class="panel" data-route="dermatite" hidden>
-  <div class="panel-head"><h2>Dermatite atopique</h2><p>SCORAD et EASI.</p><button type="button" class="btn-print" hidden>Imprimer ou enregistrer en PDF</button></div>
+  <div class="panel-head"><h2>Dermatite atopique</h2><p>SCORAD, EASI et ADCT.</p><button type="button" class="btn-print" hidden>Imprimer ou enregistrer en PDF</button></div>
 
   <form class="calc" data-calc="scorad" autocomplete="off">
     <div class="calc-head">
@@ -518,6 +518,23 @@ footer .wrap{padding-block:0 32px; font-family:var(--font-ui); color:var(--muted
     </div>
     <div class="copyrow"><p class="sum" id="easi_sum"></p><button type="button" class="btn copy" data-sum="easi_sum">Copier pour le dossier</button></div>
     <div class="calc-foot"><p class="note">Signes 0 à 3, demi-points autorisés. Repères : 0 blanchi, 0,1–1 presque blanchi, 1,1–7 léger, 7,1–21 modéré, 21,1–50 sévère, 50,1–72 très sévère.</p><button type="reset" class="btn-ghost">Réinitialiser</button></div>
+  </form>
+
+  <form class="calc" data-calc="adct" autocomplete="off">
+    <div class="calc-head">
+      <div><h3>ADCT</h3><p class="range">0 – 24 · 7 derniers jours</p></div>
+      <div class="score"><output id="adct_out">—</output><span class="chip lvl-0" id="adct_chip">0/6 réponses</span></div>
+    </div>
+    <div class="calc-body">
+      <p class="note">Atopic Dermatitis Control Tool : auto-questionnaire de contrôle de la maladie rempli par le patient, portant sur la dernière semaine. Sous chaque item, une formulation de la question à poser (reformulée, ce n’est pas le texte officiel de l’ADCT).</p>
+      <div class="qs2" id="adct_qs"></div>
+      <div class="fields">
+        <div class="field"><label for="adct_base">ADCT précédent (optionnel)</label><input class="num" id="adct_base" inputmode="numeric" placeholder="ex. 14"></div>
+        <div class="field" style="justify-content:flex-end"><div class="badges" id="adct_resp"><span class="note">Saisir l’ADCT précédent pour calculer l’évolution.</span></div></div>
+      </div>
+    </div>
+    <div class="copyrow"><p class="sum" id="adct_sum"></p><button type="button" class="btn copy" data-sum="adct_sum">Copier pour le dossier</button></div>
+    <div class="calc-foot"><p class="note">6 items cotés de 0 à 4. Repères : score ≥ 7, dermatite atopique non contrôlée ; 0–6, contrôlée. Une variation d’au moins 5 points entre deux consultations est considérée comme cliniquement significative. Score calculé quand les 6 réponses sont saisies.</p><button type="reset" class="btn-ghost">Réinitialiser</button></div>
   </form>
 </section>
 
@@ -859,6 +876,19 @@ const CALC={
        t+=imp>=0?` EASI initial ${fmt(base,1)}, soit une amélioration de ${fmt(imp,0)} %${reached?` (EASI ${reached} atteint)`:''}.`:` EASI initial ${fmt(base,1)}, soit une aggravation de ${fmt(-imp,0)} %.`;}
      $('#easi_sum').textContent=t;}
   },
+  adct(){
+    let n=0,s=0;for(let i=1;i<=6;i++){const v=V('adct_'+i);if(v!==null){n++;s+=Number(v);}}
+    const base=$('#adct_base').value.trim()===''?null:num('adct_base');
+    const el=$('#adct_resp');
+    if(n<6){out('adct','—',[`${n}/6 réponses`,0]);$('#adct_sum').textContent=`ADCT incomplet : ${n} réponses sur 6.`;el.innerHTML='<span class="note">Saisir les 6 réponses pour calculer l’évolution.</span>';return;}
+    out('adct',String(s),s>=7?['Non contrôlée',3]:['Contrôlée',1]);
+    let t=`ADCT ${s}/24 : dermatite atopique ${s>=7?'non contrôlée (score ≥ 7)':'contrôlée (score < 7)'} au cours de la dernière semaine.`;
+    if(base===null){el.innerHTML='<span class="note">Saisir l’ADCT précédent pour calculer l’évolution.</span>';}
+    else{const d=s-base,ad=Math.abs(d),sig=ad>=5;
+      el.innerHTML=(d===0?'<span class="note">Score stable</span>':`<span class="note">${d<0?'Amélioration':'Aggravation'} <b class="mono">${fmt(ad,0)} point${ad>1?'s':''}</b></span>`)+`<span class="badge${sig?' on':''}">Variation ≥ 5</span>`;
+      t+=d===0?` ADCT précédent ${fmt(base,0)}, score stable.`:` ADCT précédent ${fmt(base,0)}, soit ${d<0?'une amélioration':'une aggravation'} de ${fmt(ad,0)} point${ad>1?'s':''}${sig?', cliniquement significative (≥ 5 points)':', inférieure au seuil de 5 points'}.`;}
+    $('#adct_sum').textContent=t;
+  },
   dlqi(){
     let n=0,s=0;
     for(let i=1;i<=10;i++){const v=V('dlqi_'+i);if(v!==null){n++;s+=Number(v);}}
@@ -946,6 +976,17 @@ $('#sc_items').innerHTML=SC_ITEMS.map(([k,n])=>seg('sc_i_'+k,n,[[0,'0','absent']
 const EASI_REG=[['t','Tête et cou',0.1,0.2],['s','Membres supérieurs',0.2,0.2],['c','Tronc',0.3,0.3],['i','Membres inférieurs',0.4,0.3]];
 $('#easi_regions').innerHTML=EASI_REG.map(([k,n,w])=>`<div class="region"><div class="region-head"><h4>${n}</h4><span class="sub mono" id="easi_${k}_sub">× ${fmt(w)}</span></div>
 ${seg(`easi_${k}_e`,'Érythème',SEASI,0)}${seg(`easi_${k}_o`,'Œdème / papules',SEASI,0)}${seg(`easi_${k}_x`,'Excoriations',SEASI,0)}${seg(`easi_${k}_l`,'Lichénification',SEASI,0)}${seg(`easi_${k}_a`,'Surface atteinte',AREA,0)}</div>`).join('');
+
+/* ---------- ADCT ---------- */
+const ADCT=[
+  ['Intensité globale des symptômes',[[0,'Aucun'],[1,'Légers'],[2,'Modérés'],[3,'Sévères'],[4,'Très sévères']],'Au cours de la dernière semaine, comment évalueriez-vous les symptômes liés à votre eczéma ?'],
+  ['Crises de démangeaisons intenses',[[0,'Jamais'],[1,'Quelques fois'],[2,'Assez souvent'],[3,'Souvent'],[4,'Tout le temps']],'Au cours de la dernière semaine, à quelle fréquence avez-vous eu des crises de démangeaisons intenses à cause de votre eczéma ?'],
+  ['Gêne due à l’eczéma',[[0,'Pas du tout'],[1,'Un peu'],[2,'Modérément'],[3,'Beaucoup'],[4,'Extrêmement']],'Au cours de la dernière semaine, à quel point votre eczéma vous a-t-il dérangé(e) ?'],
+  ['Nuits perturbées',[[0,'Aucune nuit'],[1,'1 – 2 nuits'],[2,'3 – 4 nuits'],[3,'5 – 6 nuits'],[4,'Toutes les nuits']],'Au cours de la dernière semaine, combien de nuits avez-vous eu du mal à vous endormir ou à rester endormi(e) à cause de votre eczéma ?'],
+  ['Retentissement sur les activités quotidiennes',[[0,'Pas du tout'],[1,'Un peu'],[2,'Modérément'],[3,'Beaucoup'],[4,'Extrêmement']],'Au cours de la dernière semaine, à quel point votre eczéma a-t-il gêné vos activités de tous les jours ?'],
+  ['Retentissement sur l’humeur',[[0,'Pas du tout'],[1,'Un peu'],[2,'Modérément'],[3,'Beaucoup'],[4,'Extrêmement']],'Au cours de la dernière semaine, à quel point votre eczéma a-t-il eu un effet sur votre humeur ou votre moral ?']];
+$('#adct_qs').innerHTML=ADCT.map(([q,o],i)=>seg('adct_'+(i+1),`${i+1}. ${q}`,o,undefined,'text')).join('');
+$$('#adct_qs fieldset.seg').forEach((f,i)=>{const p=document.createElement('p');p.className='qhint';p.textContent=ADCT[i][2];f.querySelector('legend').after(p);});
 
 /* ---------- DLQI ---------- */
 const DQ=['Démangeaisons, douleur, sensation de brûlure','Gêne, embarras','Courses, maison, jardin','Choix des vêtements','Activités sociales, loisirs','Sport','Travail, études','Relations : conjoint, amis, famille','Vie sexuelle','Contraintes du traitement'];

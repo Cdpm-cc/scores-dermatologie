@@ -473,7 +473,24 @@ footer .wrap{padding-block:0 32px; font-family:var(--font-ui); color:var(--muted
 
 <!-- DERMATITE ATOPIQUE -->
 <section class="panel" data-route="dermatite" hidden>
-  <div class="panel-head"><h2>Dermatite atopique</h2><p>SCORAD, EASI et ADCT.</p><button type="button" class="btn-print" hidden>Imprimer ou enregistrer en PDF</button></div>
+  <div class="panel-head"><h2>Dermatite atopique</h2><p>ADCT, SCORAD et EASI.</p><button type="button" class="btn-print" hidden>Imprimer ou enregistrer en PDF</button></div>
+
+  <form class="calc" data-calc="adct" autocomplete="off">
+    <div class="calc-head">
+      <div><h3>ADCT</h3><p class="range">0 – 24 · 7 derniers jours</p></div>
+      <div class="score"><output id="adct_out">—</output><span class="chip lvl-0" id="adct_chip">0/6 réponses</span></div>
+    </div>
+    <div class="calc-body">
+      <p class="note">Atopic Dermatitis Control Tool : auto-questionnaire de contrôle de la maladie rempli par le patient, portant sur la dernière semaine. Sous chaque item, une formulation de la question à poser (reformulée, ce n’est pas le texte officiel de l’ADCT).</p>
+      <div class="qs2" id="adct_qs"></div>
+      <div class="fields">
+        <div class="field"><label for="adct_base">ADCT précédent (optionnel)</label><input class="num" id="adct_base" inputmode="numeric" placeholder="ex. 14"></div>
+        <div class="field" style="justify-content:flex-end"><div class="badges" id="adct_resp"><span class="note">Saisir l’ADCT précédent pour calculer l’évolution.</span></div></div>
+      </div>
+    </div>
+    <div class="copyrow"><p class="sum" id="adct_sum"></p><button type="button" class="btn copy" data-sum="adct_sum">Copier pour le dossier</button></div>
+    <div class="calc-foot"><p class="note">6 items cotés de 0 à 4. Repères : score ≥ 7, dermatite atopique non contrôlée ; 0–6, contrôlée. Une variation d’au moins 5 points entre deux consultations est considérée comme cliniquement significative. Score calculé quand les 6 réponses sont saisies.</p><button type="reset" class="btn-ghost">Réinitialiser</button></div>
+  </form>
 
   <form class="calc" data-calc="scorad" autocomplete="off">
     <div class="calc-head">
@@ -518,23 +535,6 @@ footer .wrap{padding-block:0 32px; font-family:var(--font-ui); color:var(--muted
     </div>
     <div class="copyrow"><p class="sum" id="easi_sum"></p><button type="button" class="btn copy" data-sum="easi_sum">Copier pour le dossier</button></div>
     <div class="calc-foot"><p class="note">Signes 0 à 3, demi-points autorisés. Repères : 0 blanchi, 0,1–1 presque blanchi, 1,1–7 léger, 7,1–21 modéré, 21,1–50 sévère, 50,1–72 très sévère.</p><button type="reset" class="btn-ghost">Réinitialiser</button></div>
-  </form>
-
-  <form class="calc" data-calc="adct" autocomplete="off">
-    <div class="calc-head">
-      <div><h3>ADCT</h3><p class="range">0 – 24 · 7 derniers jours</p></div>
-      <div class="score"><output id="adct_out">—</output><span class="chip lvl-0" id="adct_chip">0/6 réponses</span></div>
-    </div>
-    <div class="calc-body">
-      <p class="note">Atopic Dermatitis Control Tool : auto-questionnaire de contrôle de la maladie rempli par le patient, portant sur la dernière semaine. Sous chaque item, une formulation de la question à poser (reformulée, ce n’est pas le texte officiel de l’ADCT).</p>
-      <div class="qs2" id="adct_qs"></div>
-      <div class="fields">
-        <div class="field"><label for="adct_base">ADCT précédent (optionnel)</label><input class="num" id="adct_base" inputmode="numeric" placeholder="ex. 14"></div>
-        <div class="field" style="justify-content:flex-end"><div class="badges" id="adct_resp"><span class="note">Saisir l’ADCT précédent pour calculer l’évolution.</span></div></div>
-      </div>
-    </div>
-    <div class="copyrow"><p class="sum" id="adct_sum"></p><button type="button" class="btn copy" data-sum="adct_sum">Copier pour le dossier</button></div>
-    <div class="calc-foot"><p class="note">6 items cotés de 0 à 4. Repères : score ≥ 7, dermatite atopique non contrôlée ; 0–6, contrôlée. Une variation d’au moins 5 points entre deux consultations est considérée comme cliniquement significative. Score calculé quand les 6 réponses sont saisies.</p><button type="reset" class="btn-ghost">Réinitialiser</button></div>
   </form>
 </section>
 
